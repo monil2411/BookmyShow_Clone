@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}My Booking History | CineBook{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-5">
+    <div class="row align-items-center mb-4">
+        <div class="col-sm-8">
+            <span class="text-secondary small uppercase fw-semibold"><i class="fa-solid fa-clock-rotate-left text-danger me-1"></i>User Profile Dashboard</span>
+            <h2 class="text-white fw-bold mt-1">My Booking History</h2>
+            <p class="text-secondary mb-0">Track your movie bookings, print tickets, or review transaction receipts.</p>
+        </div>
+        <div class="col-sm-4 text-sm-end mt-3 mt-sm-0">
+            <a href="{% url 'home' %}" class="btn btn-red">
+                <i class="fa-solid fa-film me-2"></i>Browse Movies
+            </a>
+        </div>
+    </div>
+
+    <hr class="border-glass mb-5">
+
+    {% if bookings %}
+        <div class="row g-4">
+            {% for booking in bookings %}
+                <div class="col-12">
+                    <div class="card glass-panel p-4 border-0">
+                        <div class="row align-items-center g-4">
+                            <!-- Movie Poster / Icon -->
+                            <div class="col-md-2 d-none d-md-block text-center">
+                                <div class="bg-secondary rounded p-3 border border-glass d-inline-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                                    <i class="fa-solid fa-ticket fs-1 text-danger"></i>
+                                </div>
+                            </div>
+                            
+                            <!-- Booking Details -->
+                            <div class="col-md-7 col-sm-8">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <h4 class="text-white fw-bold mb-0">{{ booking.show.movie.title }}</h4>
+                                    <span class="badge {% if booking.status == 'confirmed' %}bg-success{% elif booking.status == 'cancelled' %}bg-danger{% else %}bg-warning{% endif %}">
+                                        {{ booking.status|upper }}
+                                    </span>
+                                </div>
+                                <p class="text-secondary small mb-3">
+                                    <i class="fa-solid fa-house-chimney text-muted me-1"></i> {{ booking.show.screen.theatre.name }} - {{ booking.show.screen.name }} &bull;
+                                    <i class="fa-solid fa-calendar-day text-muted me-1"></i> {{ booking.show.start_time|date:"d M Y, h:i A" }}
+                                </p>
+                                
+                                <div class="row g-2 text-secondary small">
+                                    <div class="col-6">
+                                        <span class="d-block text-muted">SEATS BOOKED</span>
+                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                            {% for seat in booking.booked_seats.all %}
+                                                <span class="badge bg-secondary">{{ seat.seat.row }}{{ seat.seat.number }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="d-block text-muted">BOOKING TIME</span>
+                                        <span class="text-white fw-bold">{{ booking.booking_time|date:"d M Y, h:i A" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Pricing & Action -->
+                            <div class="col-md-3 col-sm-4 text-sm-end">
+                                <div class="mb-3">
+                                    <span class="text-secondary small d-block">TOTAL PRICE PAID</span>
+                                    <span class="text-white fs-4 fw-bold">₹{{ booking.total_price }}</span>
+                                </div>
+                                {% if booking.status == 'confirmed' %}
+                                    <a href="{% url 'booking_confirmation' booking.id %}" class="btn btn-glass btn-sm w-100">
+                                        <i class="fa-solid fa-qrcode me-2"></i>View QR Ticket
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card glass-panel p-5 text-center my-4">
+            <i class="fa-solid fa-ticket-simple text-muted fs-1 mb-3"></i>
+            <h4 class="text-white">No Bookings Yet</h4>
+            <p class="text-secondary">You haven't reserved or booked any seats yet. Once you make your first booking, it will show up here!</p>
+            <a href="{% url 'home' %}" class="btn btn-red align-self-center mt-3">Book Tickets Now</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

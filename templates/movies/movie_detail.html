@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}{{ movie.title }} - Movie Details | CineBook{% endblock %}
+
+{% block content %}
+<!-- Cinematic Backdrop Banner -->
+<div class="cinematic-banner" style="background-image: url('{% if movie.banner_url %}{{ movie.banner_url }}{% else %}https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1600&auto=format&fit=crop{% endif %}'); margin-top: 56px;">
+    <div class="cinematic-overlay">
+        <div class="container">
+            <div class="row align-items-end g-4">
+                <div class="col-md-3 col-sm-4 text-center text-sm-start d-none d-sm-block">
+                    <img src="{% if movie.poster_url %}{{ movie.poster_url }}{% else %}https://images.unsplash.com/photo-1542204172-e7052809a936?q=80&w=600&auto=format&fit=crop{% endif %}" 
+                         alt="{{ movie.title }}" 
+                         class="img-fluid rounded shadow-lg border border-glass" 
+                         style="max-height: 360px; object-fit: cover;">
+                </div>
+                <div class="col-md-9 col-sm-8">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="badge bg-danger px-3 py-2 fw-semibold fs-7">{{ movie.genre }}</span>
+                        <span class="badge bg-dark px-3 py-2 border border-glass fw-semibold fs-7">{{ movie.language }}</span>
+                    </div>
+                    <h1 class="display-4 fw-bold text-white mb-2">{{ movie.title }}</h1>
+                    
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-4 text-secondary">
+                        <span class="d-flex align-items-center gap-1">
+                            <i class="fa-solid fa-star text-warning"></i>
+                            <strong class="text-white">{{ movie.rating }}</strong>/10
+                        </span>
+                        <span>&bull;</span>
+                        <span><i class="fa-solid fa-clock text-cyan me-1"></i> <span class="text-white">{{ movie.duration_minutes }} Mins</span></span>
+                        <span>&bull;</span>
+                        <span><i class="fa-solid fa-calendar-day text-rose me-1"></i> <span class="text-white">Released: {{ movie.release_date|date:"d M Y" }}</span></span>
+                    </div>
+                    
+                    <div>
+                        <a href="{% url 'show_select' movie.id %}" class="btn btn-red btn-lg px-5 py-3 shadow">
+                            <i class="fa-solid fa-ticket-simple me-2"></i>Book Tickets
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Movie Details content -->
+<div class="container my-5">
+    <div class="row g-5">
+        <!-- Main Panel -->
+        <div class="col-lg-8">
+            <h4 class="text-white fw-bold mb-3 pb-2 border-bottom border-glass">About the Movie</h4>
+            <p class="text-secondary leading-relaxed fs-5 mb-5" style="white-space: pre-line;">
+                {{ movie.description }}
+            </p>
+            
+            <h4 class="text-white fw-bold mb-4 pb-2 border-bottom border-glass">Casting & Crew Info</h4>
+            <div class="row row-cols-2 row-cols-sm-4 g-4">
+                <div class="col text-center">
+                    <div class="bg-secondary rounded p-3 border border-glass h-100">
+                        <i class="fa-solid fa-user-tie fs-1 text-danger mb-2"></i>
+                        <h6 class="text-white fw-bold mb-1">Director</h6>
+                        <span class="text-secondary small">Main Director</span>
+                    </div>
+                </div>
+                <div class="col text-center">
+                    <div class="bg-secondary rounded p-3 border border-glass h-100">
+                        <i class="fa-solid fa-masks-theater fs-1 text-cyan mb-2"></i>
+                        <h6 class="text-white fw-bold mb-1">Actor 1</h6>
+                        <span class="text-secondary small">Lead Role</span>
+                    </div>
+                </div>
+                <div class="col text-center">
+                    <div class="bg-secondary rounded p-3 border border-glass h-100">
+                        <i class="fa-solid fa-masks-theater fs-1 text-cyan mb-2"></i>
+                        <h6 class="text-white fw-bold mb-1">Actor 2</h6>
+                        <span class="text-secondary small">Supporting Role</span>
+                    </div>
+                </div>
+                <div class="col text-center">
+                    <div class="bg-secondary rounded p-3 border border-glass h-100">
+                        <i class="fa-solid fa-music fs-1 text-purple mb-2"></i>
+                        <h6 class="text-white fw-bold mb-1">Musician</h6>
+                        <span class="text-secondary small">Music & Composer</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar Panel -->
+        <div class="col-lg-4">
+            <div class="card glass-panel p-4 border-0">
+                <h5 class="text-white fw-bold mb-3"><i class="fa-solid fa-shield-halved text-danger me-2"></i>Safe Booking Guarantee</h5>
+                <p class="text-secondary small">Book with absolute confidence! CineBook provides transactional protection to secure your seat details instantly. Double booking is actively blocked at the database level.</p>
+                <hr class="border-glass">
+                
+                <h5 class="text-white fw-bold mb-3 mt-2"><i class="fa-solid fa-circle-question text-cyan me-2"></i>Need Help?</h5>
+                <p class="text-secondary small">For show cancelations, seat alterations, or transaction issues, please email our active support desk at <strong class="text-white">support@cinebook.com</strong>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

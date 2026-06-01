@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed! | CineBook{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <!-- Success Header -->
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-20 text-success rounded-circle mb-3" style="width: 72px; height: 72px; border: 2px solid var(--success);">
+                    <i class="fa-solid fa-check fs-2"></i>
+                </div>
+                <h2 class="text-white fw-bold">Booking Confirmed!</h2>
+                <p class="text-secondary">Your ticket is locked and ready. Enjoy your movie!</p>
+            </div>
+
+            <!-- Virtual Ticket Card -->
+            <div class="card ticket-card border-0 p-4 shadow-lg mb-5">
+                <!-- Top Section: Movie Info -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-8">
+                        <span class="badge bg-danger mb-1">{{ booking.show.movie.genre }}</span>
+                        <h4 class="text-white fw-bold mb-1">{{ booking.show.movie.title }}</h4>
+                        <p class="text-secondary small mb-0">{{ booking.show.movie.language }} &bull; {{ booking.show.movie.duration_minutes }} mins</p>
+                    </div>
+                    <div class="col-4 text-end">
+                        <span class="d-block text-muted small">SCREEN</span>
+                        <span class="text-white fw-bold fs-5">{{ booking.show.screen.name }}</span>
+                    </div>
+                </div>
+
+                <hr class="border-glass my-3">
+
+                <!-- Middle Section: Showtime & Seats -->
+                <div class="row g-3 text-secondary small">
+                    <div class="col-6">
+                        <span class="d-block text-muted">THEATRE</span>
+                        <strong class="text-white">{{ booking.show.screen.theatre.name }}</strong>
+                        <span class="d-block">{{ booking.show.screen.theatre.city }}</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="d-block text-muted">SHOWTIME</span>
+                        <strong class="text-white">{{ booking.show.start_time|date:"d M Y" }}</strong>
+                        <span class="d-block">{{ booking.show.start_time|date:"h:i A" }}</span>
+                    </div>
+                    <div class="col-12 mt-3">
+                        <span class="d-block text-muted">YOUR SEATS</span>
+                        <div class="d-flex flex-wrap mt-1 gap-1">
+                            {% for seat in seats %}
+                                <span class="badge bg-danger fs-6 px-3 py-1.5">{{ seat.row }}{{ seat.number }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashed Cutoff Line -->
+                <div class="ticket-dashed-line"></div>
+
+                <!-- Bottom Section: QR Code & Transaction ID -->
+                <div class="row align-items-center mt-2">
+                    <div class="col-7">
+                        <span class="d-block text-muted small">BOOKING ID</span>
+                        <strong class="text-white d-block mb-2">#{{ booking.id }}</strong>
+                        
+                        <span class="d-block text-muted small">TRANSACTION ID</span>
+                        <span class="text-secondary small d-block text-truncate" style="max-width: 180px;">{{ payment.transaction_id }}</span>
+                        
+                        <span class="d-block text-muted small mt-2">AMOUNT PAID</span>
+                        <span class="text-danger fw-bold">₹{{ booking.total_price }}</span>
+                    </div>
+                    <div class="col-5 text-end">
+                        <div class="d-inline-block bg-white p-2 rounded shadow">
+                            <!-- Visual placeholder for a real ticket scan code -->
+                            <div class="d-flex align-items-center justify-content-center" style="width: 85px; height: 85px; background: #fff;">
+                                <i class="fa-solid fa-qrcode fs-2 text-dark"></i>
+                            </div>
+                        </div>
+                        <span class="d-block text-muted mt-1" style="font-size: 0.65rem;">SCAN AT THEATRE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Options -->
+            <div class="text-center d-flex gap-3 justify-content-center">
+                <a href="{% url 'booking_history' %}" class="btn btn-red px-4 py-2.5">
+                    <i class="fa-solid fa-clock-rotate-left me-2"></i>My Bookings History
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-glass px-4 py-2.5">
+                    <i class="fa-solid fa-house me-2"></i>Go to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

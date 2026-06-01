@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Secure Payment | CineBook{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <span class="text-secondary small uppercase fw-semibold"><i class="fa-solid fa-lock text-success me-1"></i>Secure Gateway</span>
+            <h2 class="text-white fw-bold mt-1 mb-4">Complete Your Payment</h2>
+            
+            <div class="card glass-panel border-0 p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-glass">
+                    <div>
+                        <h5 class="text-white mb-1">Booking Reference ID: #{{ booking.id }}</h5>
+                        <p class="text-secondary small mb-0">{{ booking.show.movie.title }} &bull; {{ seats|length }} Seats</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="text-secondary small d-block">AMOUNT TO PAY</span>
+                        <span class="text-danger fs-3 fw-bold">₹{{ booking.total_price }}</span>
+                    </div>
+                </div>
+
+                <!-- Payment Methods Tabs -->
+                <ul class="nav nav-pills nav-justified mb-4" id="paymentTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active glass-panel border-0 text-white py-3 rounded me-2" id="card-tab" data-bs-toggle="tab" data-bs-target="#card-payment" type="button" role="tab" aria-selected="true">
+                            <i class="fa-solid fa-credit-card me-2 text-danger"></i>Credit/Debit Card
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link glass-panel border-0 text-white py-3 rounded ms-2" id="upi-tab" data-bs-toggle="tab" data-bs-target="#upi-payment" type="button" role="tab" aria-selected="false">
+                            <i class="fa-solid fa-qrcode me-2 text-cyan"></i>UPI / QR Code
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="paymentTabsContent">
+                    <!-- Tab 1: Credit/Debit Card -->
+                    <div class="tab-pane fade show active" id="card-payment" role="tabpanel" aria-labelledby="card-tab">
+                        <form method="post" action="{% url 'payment_process' booking.id %}" id="card-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_method" value="card">
+                            
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label text-secondary small fw-semibold">Cardholder Name</label>
+                                    <input type="text" name="card_name" class="form-control form-dark-control" placeholder="John Doe" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-secondary small fw-semibold">Card Number</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0 border-glass text-muted">
+                                            <i class="fa-solid fa-credit-card"></i>
+                                        </span>
+                                        <input type="text" name="card_number" class="form-control form-dark-control border-start-0" placeholder="4111 2222 3333 4444" minlength="16" maxlength="19" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-secondary small fw-semibold">Expiry Date</label>
+                                    <input type="text" name="card_expiry" class="form-control form-dark-control" placeholder="MM/YY" maxlength="5" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-secondary small fw-semibold">CVV</label>
+                                    <input type="password" name="card_cvv" class="form-control form-dark-control" placeholder="***" minlength="3" maxlength="4" required>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mt-4 pt-3">
+                                <button type="submit" class="btn btn-red py-3 fs-5 fw-bold d-flex align-items-center justify-content-center gap-2">
+                                    <i class="fa-solid fa-lock"></i> Pay ₹{{ booking.total_price }} Securely
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Tab 2: UPI / QR Code -->
+                    <div class="tab-pane fade" id="upi-payment" role="tabpanel" aria-labelledby="upi-tab">
+                        <form method="post" action="{% url 'payment_process' booking.id %}" id="upi-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_method" value="upi">
+                            
+                            <div class="text-center my-4">
+                                <div class="d-inline-block bg-white p-3 rounded mb-3 shadow">
+                                    <!-- A mock QR Code using styled icons -->
+                                    <div class="d-flex align-items-center justify-content-center" style="width: 150px; height: 150px; border: 4px solid #000; background: #fff;">
+                                        <i class="fa-solid fa-qrcode fs-1 text-dark" style="transform: scale(2.5);"></i>
+                                    </div>
+                                </div>
+                                <h6 class="text-white fw-bold">Scan QR with Google Pay / PhonePe / BHIM</h6>
+                                <p class="text-secondary small mb-4">Or enter your UPI ID directly below to request payment</p>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-secondary small fw-semibold">UPI Address (VPA)</label>
+                                <input type="text" name="upi_id" class="form-control form-dark-control text-center" placeholder="username@upi">
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-red py-3 fs-5 fw-bold">
+                                    <i class="fa-solid fa-circle-check"></i> Complete Mock UPI Payment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center text-muted small mt-4">
+                <p><i class="fa-solid fa-shield-halved text-success me-1"></i>PCI-DSS Compliant 256-bit SSL Encryption Gateway</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

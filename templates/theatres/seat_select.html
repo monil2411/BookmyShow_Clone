@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% block title %}Select Seats | {{ show.movie.title }} | CineBook{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-5">
+
+    <!-- Page Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <span class="text-secondary small fw-semibold text-uppercase">
+                <i class="fa-solid fa-chair text-danger me-1"></i>Seat Selection
+            </span>
+            <h2 class="text-white fw-bold mt-1 mb-0">{{ show.movie.title }}</h2>
+            <p class="text-secondary small mt-1 mb-0">
+                <i class="fa-solid fa-house-chimney text-rose me-1"></i>
+                {{ show.screen.theatre.name }} &mdash; {{ show.screen.name }}
+                &nbsp;&bull;&nbsp;
+                <i class="fa-solid fa-calendar-day text-cyan me-1"></i>
+                {{ show.start_time|date:"l, d M Y" }}
+                &nbsp;&bull;&nbsp;
+                <i class="fa-solid fa-clock text-purple me-1"></i>
+                {{ show.start_time|date:"h:i A" }}
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="{% url 'show_select' show.movie.id %}" class="btn btn-glass">
+                <i class="fa-solid fa-arrow-left me-2"></i>Change Show
+            </a>
+        </div>
+    </div>
+
+    <hr class="border-glass mb-4">
+
+    <div class="row g-4">
+
+        <!-- ─── LEFT: Seat Map ─── -->
+        <div class="col-lg-8">
+            <div class="card glass-panel p-4 border-0">
+
+                <!-- Seat Stats bar -->
+                <div class="d-flex flex-wrap gap-3 mb-4 justify-content-center">
+                    <div class="seat-stat-chip">
+                        <span class="seat-stat-dot" style="background:#10b981;"></span>
+                        <span class="text-white fw-bold">{{ available_count }}</span>
+                        <span class="text-secondary small">Available</span>
+                    </div>
+                    <div class="seat-stat-chip">
+                        <span class="seat-stat-dot" style="background:#64748b;"></span>
+                        <span class="text-white fw-bold">{{ booked_count }}</span>
+                        <span class="text-secondary small">Booked</span>
+                    </div>
+                    <div class="seat-stat-chip">
+                        <span class="seat-stat-dot" style="background:var(--accent-red);"></span>
+                        <span class="text-white fw-bold">{{ total_count }}</span>
+                        <span class="text-secondary small">Total Seats</span>
+                    </div>
+                </div>
+
+                <!-- Screen Visual -->
+                <div class="screen-container mb-5 text-center">
+                    <div class="screen-visual-wrap">
+                        <div class="screen-visual-bar"></div>
+                        <div class="screen-visual-glow"></div>
+                    </div>
+                    <div class="screen-label mt-2">SCREEN &mdash; ALL EYES THIS WAY</div>
+                </div>
+
+                <!-- Seat Grid -->
+                <div class="seats-grid">
+                    {% regroup show_seats by seat.row as row_list %}
+                    {% for row in row_list %}
+                        <div class="seats-row">
+                            <div class="seat-row-label">{{ row.grouper }}</div>
+
+                            {% for show_seat in row.list %}
+                                <div class="seat-item {{ show_seat.seat.seat_type }} {% if show_seat.status != 'available' %}booked{% endif %}"
+                                     data-seat-id="{{ show_seat.seat.id }}"
+                                     data-seat-label="{{ show_seat.seat.row }}{{ show_seat.seat.number }}"
+                                     data-price="{% if show_seat.seat.seat_type == 'vip' %}{{ show.price_vip }}{% elif show_seat.seat.seat_type == 'premium' %}{{ show.price_premium }}{% else %}{{ show.price_normal }}{% endif %}"
+                                     title="{% if show_seat.status != 'available' %}Already Booked{% else %}{{ show_seat.seat.row }}{{ show_seat.seat.number }} &mdash; ₹{% if show_seat.seat.seat_type == 'vip' %}{{ show.price_vip }}{% elif show_seat.seat.seat_type == 'premium' %}{{ show.price_premium }}{% else %}{{ show.price_normal }}{% endif %}{% endif %}">
+                                    {{ show_seat.seat.number }}
+                                </div>
+                            {% endfor %}
+
+                            <div class="seat-row-label">{{ row.grouper }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Legend -->
+                <hr class="border-glass mt-4">
+                <div class="d-flex flex-wrap justify-content-center gap-4 mt-3 small text-secondary">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="legend-seat normal"></div>
+                        <span>Normal (₹{{ show.price_normal|floatformat:0 }})</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="legend-seat premium"></div>
+                        <span>Premium (₹{{ show.price_premium|floatformat:0 }})</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="legend-seat vip"></div>
+                        <span>VIP (₹{{ show.price_vip|floatformat:0 }})</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="legend-seat booked"></div>
+                        <span>Sold Out</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="legend-seat selected"></div>
+                        <span>Your Selection</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ─── RIGHT: Booking Summary Panel ─── -->
+        <div class="col-lg-4">
+            <div class="card glass-panel p-4 border-0 sticky-top" style="top: 80px;">
+
+                <!-- Show Quick Info -->
+                <div class="mb-4 pb-3 border-bottom border-glass">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-2">Show Details</h6>
+                    <p class="text-white fw-semibold mb-1">{{ show.movie.title }}</p>
+                    <p class="text-secondary small mb-1">
+                        <i class="fa-solid fa-location-dot text-rose me-1"></i>
+                        {{ show.screen.theatre.name }}
+                    </p>
+                    <p class="text-secondary small mb-1">
+                        <i class="fa-solid fa-calendar-day text-cyan me-1"></i>
+                        {{ show.start_time|date:"d M Y, h:i A" }}
+                    </p>
+                    <p class="text-secondary small mb-0">
+                        <i class="fa-solid fa-display text-purple me-1"></i>
+                        {{ show.screen.name }}
+                    </p>
+                </div>
+
+                <!-- Selected Seats -->
+                <div class="mb-3">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-2">
+                        Selected Seats
+                        <span class="badge bg-danger ms-1" id="total-seats-count">0</span>
+                    </h6>
+                    <div id="selected-seats-badges" class="d-flex flex-wrap gap-1 min-height-30">
+                        <span class="text-muted small fst-italic">Tap seats on the map to select</span>
+                    </div>
+                </div>
+
+                <!-- Price Breakdown -->
+                <div class="summary-price-box mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary">Subtotal</span>
+                        <span class="text-white fw-bold" id="total-price-display">₹0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                        <span class="text-muted small">Convenience fee &amp; taxes applied at checkout</span>
+                    </div>
+                </div>
+
+                <!-- Proceed Button -->
+                <form id="seat-booking-form" method="post" action="{% url 'book_seats' show.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="selected_seats" id="selected-seats-input" value="">
+
+                    <button type="submit"
+                            class="btn btn-red w-100 py-3 d-flex align-items-center justify-content-center gap-2"
+                            id="proceed-booking-btn"
+                            disabled>
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        Proceed to Checkout
+                    </button>
+                </form>
+
+                <p class="text-muted small text-center mt-3 mb-0">
+                    <i class="fa-solid fa-lock text-success me-1"></i>
+                    Seats are locked instantly at checkout
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Seat Stat Chips ── */
+.seat-stat-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-glass);
+    border-radius: 20px;
+    padding: 5px 14px;
+}
+
+.seat-stat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* ── Screen Visual ── */
+.screen-visual-wrap {
+    position: relative;
+    width: 70%;
+    margin: 0 auto;
+}
+
+.screen-visual-bar {
+    height: 6px;
+    background: linear-gradient(90deg, transparent, #38bdf8 20%, #818cf8 50%, #38bdf8 80%, transparent);
+    border-radius: 50px;
+}
+
+.screen-visual-glow {
+    height: 30px;
+    background: radial-gradient(ellipse at top, rgba(56,189,248,0.2) 0%, transparent 70%);
+    margin-top: -1px;
+}
+
+.screen-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+}
+
+/* ── Legend Seats ── */
+.legend-seat {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    flex-shrink: 0;
+}
+
+.legend-seat.normal   { background: rgba(30,41,59,0.8);  border-color: #475569; }
+.legend-seat.premium  { background: rgba(6,182,212,0.15); border-color: rgba(6,182,212,0.5); }
+.legend-seat.vip      { background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.5); }
+.legend-seat.booked   { background: rgba(100,116,139,0.2); border-color: rgba(100,116,139,0.15); opacity: 0.5; }
+.legend-seat.selected { background: #10b981; border-color: #10b981; }
+
+/* ── Summary Price Box ── */
+.summary-price-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border-glass);
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.min-height-30 { min-height: 30px; }
+</style>
+{% endblock %}
